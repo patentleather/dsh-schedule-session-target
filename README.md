@@ -32,6 +32,8 @@
 
 ## 安装与卸载
 
+### 安装
+
 本包是标准的 DSH 组合包（`dsh.bundle`），运行环境需 Node.js 20 及以上（`engines.node >= 20`）。纯 JavaScript，无构建步骤。
 
 ```sh
@@ -50,15 +52,21 @@ github:patentleather/dsh-schedule-session-target
 
 `dsh` 会把本包加入 profile 的 `dsh.profile.bundles`，并应用包内自带的 `cordis.patch.yml`。profile 不是 `web` 时换成实际名称。
 
-更新（通过 `dsh plugin add` 安装的）：
+### 更新
+
+通过 `dsh plugin add` 或官方「插件」页安装后，可在终端更新：
 
 ```powershell
 dsh plugin --profile web update dsh-schedule-session-target
 ```
 
-更新后需重启 DSH 才会加载新的宿主代码。本地 checkout 的 link 安装直接在该目录 `git pull`，然后同样重启 DSH。
+更新后建议重启 DSH，否则可能不会加载新的宿主代码。
 
-卸载：
+官方「插件」页的一键更新只支持 npm 注册表包，或固定到完整 commit 的 Git 包；本项目的 `github:patentleather/dsh-schedule-session-target` 跟踪默认分支，不会显示可更新，请用上面的命令更新（或卸载后重新添加）。
+
+本地 checkout 的 link 安装直接在该目录 `git pull`，然后同样重启 DSH。
+
+### 卸载
 
 ```powershell
 dsh plugin --profile web remove dsh-schedule-session-target
