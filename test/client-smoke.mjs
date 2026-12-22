@@ -476,7 +476,7 @@ console.log('case 11 — 点击「上次执行」打开那个会话');
   noWorkspace.mini.unmount();
 }
 
-console.log('case 12 — 边角字段：未命名 / 已结束 / 无下次 / 退回 / 超长会话 id');
+console.log('case 12 — 边角字段：未命名 / 已暂停 / 无下次 / 退回 / 超长会话 id / 已结束隐藏');
 {
   const longSession = 'session-12345678-90ab-cdef-1234-567890abcdef';
   const snapshot = {
@@ -489,7 +489,7 @@ console.log('case 12 — 边角字段：未命名 / 已结束 / 无下次 / 退�
         sessionId: 'session-orig',
         id: 'schedule-9',
         title: '',
-        status: 'inactive',
+        status: 'paused',
         scheduledAt: null,
         frequency: '仅一次',
         target: 'session',
@@ -506,13 +506,39 @@ console.log('case 12 — 边角字段：未命名 / 已结束 / 无下次 / 退�
         target: 'new',
         lastRun: null,
       },
+      {
+        key: 'session-orig|schedule-10',
+        sessionId: 'session-orig',
+        id: 'schedule-10',
+        title: '已完成的一次性任务',
+        status: 'ended',
+        scheduledAt: null,
+        frequency: '仅一次',
+        target: 'new',
+        lastRun: { key: 'session-orig|schedule-10', runSessionId: longSession, at: '2026-01-01T00:00:00.000Z', fallback: false, manual: false },
+      },
+      {
+        key: 'session-orig|schedule-11',
+        sessionId: 'session-orig',
+        id: 'schedule-11',
+        title: '旧版已结束任务',
+        status: 'inactive',
+        scheduledAt: null,
+        frequency: '仅一次（延时）',
+        target: 'session',
+        lastRun: null,
+      },
     ],
   };
   const { mini, Panel } = setup(snapshot, { open: true });
   const tree = await mini.render(() => Panel(panelProps('schedules')));
   const text = textOf(tree);
   check('未命名任务有占位名', text.includes('(未命名任务)'), text);
-  check('已结束状态有标注', text.includes('已结束'), text);
+  check('已暂停状态有标注', text.includes('已暂停'), text);
+  check('只渲染未结束的两条任务', findAll(tree, (node) => node.props?.className === 'sst-row').length === 2, text);
+  check('新版 ended 任务不渲染', !text.includes('已完成的一次性任务'), text);
+  check('旧版 inactive 任务也不渲染', !text.includes('旧版已结束任务'), text);
+  check('胶囊计数不含已结束任务', text.includes('新会话 1/2'), text);
   check('初始快照带出的错误显示在卡片上', text.includes('宿主接管曾失败一次'), text);
   check('退回记录有标注', text.includes('（退回）'), text);
   check('手动执行的记录有标注', text.includes('（手动）'), text);

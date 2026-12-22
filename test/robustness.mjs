@@ -126,10 +126,10 @@ async function fakeDrive(controller, catalog) {
     const resolved = await controller.resolveAgent(entry.sessionId);
     if (resolved !== null && typeof resolved === 'object' && 'error' in resolved) continue;
     batches.push({ ids: group.map((member) => member.id), deliveredTo: resolved.agent.sessionId });
-    // 官方在 flush 成功后写回执并推进目标 / 置为 inactive
+    // 官方在 flush 成功后写回执并推进目标 / 一次性任务置为 ended（旧版为 inactive）
     for (const member of group) {
       if (isRecurring(member)) member.scheduledAt = new Date(Date.now() + 3_600_000).toISOString();
-      else member.status = 'inactive';
+      else member.status = 'ended';
     }
   }
   return batches;
@@ -193,9 +193,11 @@ console.log('B — 同一时刻到点的多个「新会话」任务');
   check('没有任何一批落回原会话', batches.every((b) => b.deliveredTo !== SESSION), JSON.stringify(batches));
 
   const state = await callRoute(routes, STATE_PATH, STATE_PATH);
-  const runs = new Map(state.json.tasks.map((t) => [t.id, t.lastRun?.runSessionId]));
+  const persisted = JSON.parse(readFileSync(join(home, 'storages', 'schedule_session_target.json'), 'utf8'));
+  const runs = new Map(persisted.runs.map((run) => [run.id, run.runSessionId]));
   check('运行记录逐条对应', runs.get('schedule-a') === batches[0].deliveredTo && runs.get('schedule-b') === batches[1].deliveredTo,
     JSON.stringify([...runs]));
+  check('一次性任务结束后不再出现在任务列表', state.json.tasks.length === 0, JSON.stringify(state.json.tasks));
   check('多条一次性任务不做条数声称', controller.renamed[0]?.title === '[定时] 2 条提醒同时到点',
     JSON.stringify(controller.renamed.map((item) => item.title)));
 
