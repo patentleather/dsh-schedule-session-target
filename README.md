@@ -23,20 +23,19 @@
 
 ### 立即执行
 
-- 鼠标点一下进入确认态，再点一次才真正触发，避免误操作。
-- 只投递一次提醒，**不改计划**：不推进下次触发、不改官方任务状态、不写官方运行记录。
+- 鼠标点一下进入确认态，再点一次触发，避免误操作。
+- 只投递一次提醒，不改计划：不推进下次触发、不改官方任务状态、不写官方运行记录。
 - 按该任务当前的执行会话设置选择落点：
   - 关联会话：投递到任务绑定的目标会话；
   - 新会话：新建一个会话并投递进去。
 - 手动执行的记录保存在插件自己的运行记录里，并标注「（手动）」。
-- 执行失败会直接显示原因（例如任务没有指令内容、目标会话无法唤醒）。如果插件更新后提示「宿主还没有这条路由（插件更新后需重启 DSH）」，重启 DSH 即可。
 
 ## 安装与卸载
 
 本包是标准的 DSH 组合包（`dsh.bundle`），运行环境需 Node.js 20 及以上（`engines.node >= 20`）。纯 JavaScript，无构建步骤。
 
 ```sh
-# 从 GitHub 安装（包不在 npm 上，必须给 git 地址）
+# 从 GitHub 安装
 dsh plugin --profile web add github:patentleather/dsh-schedule-session-target
 
 # 或从本地 checkout 安装为 link
@@ -50,6 +49,14 @@ github:patentleather/dsh-schedule-session-target
 ```
 
 `dsh` 会把本包加入 profile 的 `dsh.profile.bundles`，并应用包内自带的 `cordis.patch.yml`。profile 不是 `web` 时换成实际名称。
+
+更新（通过 `dsh plugin add` 安装的）：
+
+```powershell
+dsh plugin --profile web update dsh-schedule-session-target
+```
+
+更新后需重启 DSH 才会加载新的宿主代码。本地 checkout 的 link 安装直接在该目录 `git pull`，然后同样重启 DSH。
 
 卸载：
 
@@ -74,15 +81,9 @@ dsh plugin --profile web remove dsh-schedule-session-target
 ## 兼容与行为说明
 
 - 适配官方当前任务目录：会话身份读取 `target.sessionId`（`kind: "session"` 或首次投递前的 `new_once`），同时兼容旧版顶层 `sessionId`。
-- 如果旧版本曾把设置存成了 `undefined|<任务id>`，首次读取任务目录时会自动迁回 `会话id|任务id` 规范键；之前选好的「新会话」不用重选，运行记录也会一并迁移。
-- 官方任务状态为 `ended`，以及旧版持久化里的 `inactive`，都视为已结束并不再列入控制条；其目标设置和历史记录会保留，若官方将任务重新启用，可恢复原选择。
 - 同一会话下同一时刻到点的多条周期性任务，官方会合并成一批投递；插件遵循这一分批语义。
 - 新会话不携带原会话的对话上下文；新建时会尽量继承目标会话的 `cwd` 与 `agentPreset`，取不到时由宿主使用默认值。
-- 关闭或卸载插件即回到官方行为。重定向依赖 `sessionController.resolveAgent` 这个非公开接缝；官方若改动投递实现，可能退回不重定向的官方行为（不会丢提醒）。
-
-## 仓库说明
-
-仓库跟踪插件运行与安装所需文件（`lib/`、`client/`、`cordis.patch.yml`、`README.md`、`LICENSE`、`package.json`）以及 git 元数据文件；**测试文件不再随仓库提交和推送**，本地验证脚本放在本地即可。
+- 关闭或卸载插件即回到官方行为。重定向依赖 `sessionController.resolveAgent` 这个非公开接缝；官方若改动投递实现，可能退回不重定向的官方行为。
 
 ## License
 
