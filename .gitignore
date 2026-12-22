@@ -2,6 +2,9 @@
 node_modules/
 *.log
 
+# 本地验证文件（不随仓库提交/推送）
+/test/
+
 # 编辑器 / 系统
 .DS_Store
 Thumbs.db
