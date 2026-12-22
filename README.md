@@ -30,16 +30,6 @@
   - 新会话：新建一个会话并投递进去。
 - 手动执行的记录保存在插件自己的运行记录里，并标注「（手动）」。
 
-## 界面示例
-
-看板底部的「执行会话」控制条；下图为选择「新会话」并立即执行成功的状态：
-
-![执行会话控制条与立即执行结果](docs/images/execution-session-bar.png)
-
-点击「立即执行」后会先进入二次确认态，再点一次才真正触发：
-
-![立即执行的二次确认态](docs/images/manual-run-confirm.png)
-
 ## 安装与卸载
 
 ### 安装
@@ -60,7 +50,7 @@ dsh plugin --profile web add ./schedule-session-target
 github:patentleather/dsh-schedule-session-target
 ```
 
-`dsh` 会把本包加入 profile 的 `dsh.profile.bundles`，并应用包内自带的 `cordis.patch.yml`。profile 不是 `web` 时换成实际名称。
+`dsh` 会把本包加入 profile 的 `dsh.profile.bundles`，并应用包内自带的 `cordis.patch.yml`。profile 不是 `web` 时换成实际名称，例如 `desktop`。
 
 ### 更新
 
@@ -72,8 +62,6 @@ dsh plugin --profile web update dsh-schedule-session-target
 
 更新后建议重启 DSH，否则可能不会加载新的宿主代码。
 
-官方「插件」页的一键更新只支持 npm 注册表包，或固定到完整 commit 的 Git 包；本项目的 `github:patentleather/dsh-schedule-session-target` 跟踪默认分支，不会显示可更新，请用上面的命令更新（或卸载后重新添加）。
-
 本地 checkout 的 link 安装直接在该目录 `git pull`，然后同样重启 DSH。
 
 ### 卸载
@@ -83,6 +71,16 @@ dsh plugin --profile web remove dsh-schedule-session-target
 ```
 
 > 本地 link 安装后，修改 `lib/`（宿主半区）需要重启 DSH 才会加载新代码；只改 `client/` 时刷新页面即可。控制条的设置保存在 `%DSH_HOME%\storages\schedule_session_target.json`（未设置 `DSH_HOME` 时为 `~/.dsh/storages/…`），与官方 `schedule.json` 同级。
+
+## 界面示例
+
+看板底部的「执行会话」控制条；下图为选择「新会话」并立即执行成功的状态：
+
+<img src="docs/images/execution-session-bar.png" alt="执行会话控制条与立即执行结果" style="zoom:50%;" />
+
+点击「立即执行」后会先进入二次确认态，再点一次才真正触发：
+
+![立即执行的二次确认态](docs/images/manual-run-confirm.png)
 
 ## 工作方式
 
