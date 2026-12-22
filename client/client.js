@@ -166,7 +166,11 @@ window.__ModuleLoader__.load({
 
       if (!onBoard) return null;
 
-      const tasks = snapshot !== null && Array.isArray(snapshot.tasks) ? snapshot.tasks : [];
+      // 宿主已经过滤已结束任务；这里再挡一次旧宿主 / 旧版 inactive 快照。
+      const tasks = snapshot !== null && Array.isArray(snapshot.tasks)
+        ? snapshot.tasks.filter((task) => task !== null && typeof task === 'object' &&
+          task.status !== 'ended' && task.status !== 'inactive')
+        : [];
       const newCount = tasks.filter((task) => task.target === 'new').length;
 
       const h = React.createElement;
@@ -245,7 +249,7 @@ window.__ModuleLoader__.load({
             h('div', { className: 'sst-row-name', title: task.title }, task.title === '' ? '(未命名任务)' : task.title),
             h('div', { className: 'sst-row-meta' },
               task.frequency,
-              task.status === 'inactive' ? ' · 已结束' : '',
+              task.status === 'paused' ? ' · 已暂停' : '',
               task.scheduledAt === null ? '' : ' · 下次 ' + formatMoment(task.scheduledAt),
             ),
             lastRun === null || lastRun === undefined
