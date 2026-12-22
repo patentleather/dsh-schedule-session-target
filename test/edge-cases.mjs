@@ -293,9 +293,11 @@ await withHome(async () => {
   apply(dirty.ctx);
   await callRoute(dirty.routes, SET_PATH, SET_PATH + '?sessionId=' + SESSION + '&id=a&target=new');
   const resolved = await dirty.controller.resolveAgent(SESSION);
-  check('脏目录被包装层兜住', dirty.controller.created.length === 0 && resolved.agent.sessionId === SESSION,
-    'created=' + dirty.controller.created.length);
-  check('写下了可诊断的 warn', dirty.log.some((line) => line.includes('判定投递目标失败')),
+  check('损坏条目被忽略，合法任务仍可重定向',
+    dirty.controller.created.length === 1 && resolved.agent.sessionId === 'session-new-1',
+    'created=' + dirty.controller.created.length + ' agent=' + JSON.stringify(resolved));
+  check('不再因为目录里的损坏条目失败',
+    !dirty.log.some((line) => line.includes('判定投递目标失败')),
     JSON.stringify(dirty.log.filter((line) => line.startsWith('warn'))));
 });
 
